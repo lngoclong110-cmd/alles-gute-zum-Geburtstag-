@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bé Yêu Của Anh — Bản đã sửa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --pink:#ff69b4; --pink-2:#ff1493; --bg1:#f5c1d7; --bg2:#e7acc9;
+      --glass: rgba(255,255,255,.16); --shadow: 0 20px 50px rgba(0,0,0,.15);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: "Poppins",system-ui,Arial,Helvetica,sans-serif;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      background-size: 200% 200%; animation: bg 14s ease-in-out infinite;
+      display:flex; align-items:center; justify-content:center; overflow:hidden;
+    }
+    @keyframes bg{
+      0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%}
+    }
+
+    /* --- Shared --- */
+    .card{
+      width:min(95vw,780px); background:var(--glass); backdrop-filter: blur(10px);
+      border:1px solid rgba(255,255,255,.35); border-radius:24px; padding:28px; box-shadow:var(--shadow);
+      position:relative; z-index:1;
+    }
+    h1{margin:0 0 10px; font-weight:800; letter-spacing:.3px; text-align:center}
+    .muted{opacity:.8; text-align:center; margin:0 0 22px}
+    .row{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    button{border:0; border-radius:16px; font-weight:700; font-size:18px; padding:14px 0; cursor:pointer}
+    .btn{background:#fff; box-shadow:0 6px 18px rgba(0,0,0,.08)}
+    .btn:active{transform:translateY(1px)}
+    input[type="text"]{
+      width:100%; padding:16px 14px; font-size:22px; border-radius:14px;
+      border:2px solid #fff; outline:none; background:#fff; box-shadow: inset 0 1px 0 #fff8;
+      letter-spacing: 6px; text-align:center;
+    }
+
+    /* --- Screens --- */
+    .screen{display:none}
+    .screen.active{display:block}
+
+    /* --- Fireworks / hearts background --- */
+    .layer{position:fixed; inset:0; pointer-events:none}
+    #bgHearts{z-index:0}
+    #fireworks{z-index:0}
+
+    .heart{position:absolute; bottom:-40px; font-size:20px; opacity:.85; animation: float 7s linear forwards}
+    @keyframes float{
+      0%{transform:translateY(0) scale(.8); opacity:.2}
+      20%{opacity:.95}
+      100%{transform:translateY(-110vh) scale(1.2); opacity:0}
+    }
+
+    .fw{position:absolute; width:6px; height:6px; border-radius:50%; opacity:0; animation: boom 1200ms ease-out forwards}
+    @keyframes boom{
+      0%{transform:scale(.5); opacity:0}
+      20%{opacity:1}
+      100%{transform: translate(var(--x),var(--y)) scale(1); opacity:0}
+    }
+
+    /* --- Envelope --- */
+    .envelope{
+      margin: 18px auto; width:min(500px, 90%); aspect-ratio: 5/3; position:relative;
+      filter: drop-shadow(0 10px 22px rgba(0,0,0,.15));
+      cursor:pointer;
+    }
+    .env-body{
+      position:absolute; inset:0; background:linear-gradient(135deg,#ffd1e8,#ffc1de);
+      border:4px solid #ffb3d3; border-radius:18px;
+    }
+    .env-flap{
+      position:absolute; left:0; right:0; top:0; height:60%;
+      background:linear-gradient(135deg,#ffc6e1,#ffb3d8);
+      clip-path: polygon(0 0,100% 0,50% 100%); transform-origin: top center;
+      border-top-left-radius:16px; border-top-right-radius:16px; border:4px solid #ffb3d3; border-bottom:0;
+      transition: transform .6s ease;
+    }
+    .envelope.open .env-flap{ transform: rotateX(180deg) }
+    .heartSeal{ position:absolute; left:50%; top:42%; transform:translate(-50%,-50%); font-size:40px; text-shadow:0 0 20px #fff8}
+
+    .letter{
+      position:absolute; left:8%; right:8%; top:10%; bottom:10%;
+      background:#fff; border-radius:12px; padding:16px; overflow:auto;
+      box-shadow: inset 0 0 0 2px #ffe5f2;
+      display:none;
+    }
+    .envelope.open .letter{ display:block }
+
+    .message-text{ font-size:18px; line-height:1.6; margin:8px 0 }
+
+    .actions{display:flex; justify-content:center; gap:12px; margin-top:16px}
+    .pill{padding:10px 16px; border-radius:999px; font-weight:700; border:0; cursor:pointer}
+    .primary{background:var(--pink); color:#fff}
+    .ghost{background:#fff;}
+
+    .footer-note{margin-top:22px; text-align:center; font-size:14px; opacity:.7}
+
+    /* Responsive tweaks */
+    @media (max-width:480px){
+      .row{gap:10px}
+      button{border-radius:12px; font-size:17px; padding:12px 0}
+      input[type="text"]{font-size:20px}
+    }
+  </style>
+</head>
+<body>
+  <!-- Background layers -->
+  <div id="bgHearts" class="layer"></div>
+  <div id="fireworks" class="layer"></div>
+
+  <!-- Screen 1: Calculator / password -->
+  <main id="login" class="card screen active">
+    <h1>Nhập mã bí mật</h1>
+    <p class="muted">Gợi ý: 8 chữ số ❤️</p>
+    <input id="display" type="text" inputmode="numeric" maxlength="8" placeholder="********" autocomplete="one-time-code" />
+    <div class="row" style="margin-top:16px">
+      <button class="btn" data-key="1">1</button>
+      <button class="btn" data-key="2">2</button>
+      <button class="btn" data-key="3">3</button>
+      <button class="btn ghost" id="del">⌫</button>
+
+      <button class="btn" data-key="4">4</button>
+      <button class="btn" data-key="5">5</button>
+      <button class="btn" data-key="6">6</button>
+      <button class="btn ghost" id="clear">Xóa</button>
+
+      <button class="btn" data-key="7">7</button>
+      <button class="btn" data-key="8">8</button>
+      <button class="btn" data-key="9">9</button>
+      <button class="btn primary" id="enter">OK</button>
+
+      <div style="grid-column:1/3"></div>
+      <button class="btn" data-key="0">0</button>
+      <div></div>
+    </div>
+    <div class="footer-note">Nhấn Enter để xác nhận • Esc để xóa</div>
+  </main>
+
+  <!-- Screen 2: Birthday / letter -->
+  <section id="birthday" class="card screen" aria-live="polite">
+    <h1>Chúc mừng sinh nhật, Bé yêu! 🎉</h1>
+    <p class="muted">Chạm vào bì thư để mở thư.</p>
+
+    <div id="envelope" class="envelope" role="button" aria-label="Mở thư">
+      <div class="env-body"></div>
+      <div class="env-flap"></div>
+      <div class="heartSeal">💖</div>
+      <div class="letter" id="letter">
+        <div id="letterContent"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="pill ghost" id="backBtn">← Trở lại</button>
+      <button class="pill primary" id="replay">Phát lại lời chúc</button>
+    </div>
+  </section>
+
+  <script>
+    // ===== Utilities =====
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => [...root.querySelectorAll(sel)];
+
+    // Background hearts
+    const bgHearts = $("#bgHearts");
+    const heartChars = ["💗","💖","💘","💕","💓","💞"];
+    function spawnHeart(){
+      const e = document.createElement("div");
+      e.className = "heart";
+      e.textContent = heartChars[Math.floor(Math.random()*heartChars.length)];
+      e.style.left = Math.random()*100 + "vw";
+      const size = 16 + Math.random()*24;
+      e.style.fontSize = size + "px";
+      e.style.animationDuration = (6 + Math.random()*4) + "s";
+      bgHearts.appendChild(e);
+      setTimeout(()=> e.remove(), 11000);
+    }
+    for(let i=0;i<8;i++) spawnHeart();
+    setInterval(spawnHeart, 1200);
+
+    // Simple fireworks
+    const fwLayer = $("#fireworks");
+    function launchFirework(){
+      const n = 18 + Math.floor(Math.random()*10);
+      const baseLeft = Math.random()*100;
+      const baseTop  = 20 + Math.random()*50;
+      for(let i=0;i<n;i++){
+        const p = document.createElement("div");
+        p.className = "fw";
+        const angle = (Math.PI*2/n)*i;
+        const dist = 40 + Math.random()*80;
+        p.style.left = baseLeft + "vw";
+        p.style.top  = baseTop + "vh";
+        p.style.setProperty("--x", Math.cos(angle)*dist + "px");
+        p.style.setProperty("--y", Math.sin(angle)*dist + "px");
+        p.style.background = `hsl(${Math.floor(Math.random()*360)},90%,60%)`;
+        fwLayer.appendChild(p);
+        setTimeout(()=>p.remove(), 1300);
+      }
+    }
+
+    // ===== Screen switching =====
+    const login = $("#login");
+    const birthday = $("#birthday");
+    const display = $("#display");
+    function show(el){ $$(".screen").forEach(s=>s.classList.remove("active")); el.classList.add("active"); }
+
+    // ===== Keypad / password =====
+    const PASSWORD = "27082002"; // lấy từ tệp gốc
+    $$(".row .btn[data-key]").forEach(b=> b.addEventListener("click", () => appendKey(b.dataset.key)));
+    $("#del").addEventListener("click", deleteLast);
+    $("#clear").addEventListener("click", () => { display.value = "" });
+    $("#enter").addEventListener("click", checkPassword);
+    display.addEventListener("keydown", (ev) => {
+      if (/\d/.test(ev.key) && display.value.length>=8) ev.preventDefault();
+      if (ev.key === "Enter") { ev.preventDefault(); checkPassword(); }
+      if (ev.key === "Escape") { ev.preventDefault(); display.value=""; }
+      if (ev.key === "Backspace") { /* allow */ }
+    });
+    function appendKey(k){ if(display.value.length<8){ display.value += k; } }
+    function deleteLast(){ display.value = display.value.slice(0,-1); }
+
+    function checkPassword(){
+      if(display.value === PASSWORD){
+        show(birthday);
+        
+      const music = document.getElementById("bgMusic");
+      if(music){ music.play().catch(()=>{}); }
+
+        // celebratory effects
+        for(let i=0;i<4;i++) setTimeout(launchFirework, i*400);
+        playLetter();
+      }else{
+        // shake effect
+        display.style.borderColor = "#ff4d6d";
+        display.animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}], {duration:380});
+        setTimeout(()=>{display.style.borderColor="#fff"},450);
+      }
+    }
+
+    // ===== Letter typing =====
+    const LINES = [
+      "hôm nay là ngày một người đã từng rất đặc biệt .",
+      "dù chúng ta không còn là gì của nhau nữa nhưng a chúc em có một ngày sinh nhật thật vui vẻ và ý nghĩa ,",
+      "cầu chúc những điều sẽ tốt đẹp nhất sẽ đến với em.",
+      "chúc em sinh nhật vui vẻ , hi vọng những điều em bé mong muốn sẽ đạt được và những điều đạt được sẽ là những điều tốt đẹp nhất .",
+      "chúc bé không chỉ sinh nhật vui vẻ mà ngày ngày đều vui vẻ ,",
+      "chúc em đường dài vững chãi ,trái tym dịu dàng và những ngày tháng bình yên .",
+      "chúc em chúc mẹ Út và em Trung cả nhà đều an lành và hạnh phúc .",
+      "chúc cho bố Ngân được hưởng hạnh phúc trên thiên đàng với Chúa ."
+    ];
+    const envelope = $("#envelope");
+    const letter = $("#letter");
+    const letterContent = $("#letterContent");
+
+    function typeLines(lines, cb){
+      letterContent.innerHTML = "";
+      let i = 0;
+      function typeOneLine(){
+        if(i >= lines.length){ cb && cb(); return; }
+        const holder = document.createElement("div");
+        holder.className = "message-text";
+        letterContent.appendChild(holder);
+        let j = 0;
+        const t = setInterval(()=>{
+          holder.textContent = lines[i].slice(0, ++j);
+          if(j === lines[i].length){ clearInterval(t); i++; setTimeout(typeOneLine, 200); }
+        }, 18 + Math.random()*20);
+      }
+      typeOneLine();
+    }
+
+    function playLetter(){
+      envelope.classList.add("open");
+      typeLines(LINES);
+    }
+
+    envelope.addEventListener("click", ()=> {
+      envelope.classList.toggle("open");
+      if(envelope.classList.contains("open")) typeLines(LINES);
+    });
+
+    // Buttons
+    $("#backBtn").addEventListener("click", ()=> { show(login); display.focus(); });
+    $("#replay").addEventListener("click", ()=> playLetter());
+
+    // Accessibility focus on first load
+    display.focus();
+  </script>
+<audio id="bgMusic" src="happy_birthday.mp3" preload="auto"></audio>
+</body>
+</html>
